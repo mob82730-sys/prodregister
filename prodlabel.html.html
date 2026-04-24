@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProductTrace — Product Entry System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f1ec;
+    --bg2: #ede9e1;
+    --white: #ffffff;
+    --surface: #fdfcfa;
+    --border: #e0dbd2;
+    --border2: #cdc7bc;
+    --ink: #1c1a17;
+    --ink2: #3d3a34;
+    --muted: #8a857b;
+    --muted2: #b5b0a7;
+    --accent: #2a6ff0;
+    --accent-light: #e8f0fe;
+    --accent2: #1a54c4;
+    --teal: #0d9488;
+    --teal-light: #e6f7f6;
+    --amber: #d97706;
+    --amber-light: #fef3e2;
+    --red: #dc2626;
+    --red-light: #fee2e2;
+    --green: #16a34a;
+    --green-light: #dcfce7;
+    --serif: 'Playfair Display', Georgia, serif;
+    --sans: 'Outfit', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+    --shadow-sm: 0 1px 3px rgba(28,26,23,0.06), 0 1px 2px rgba(28,26,23,0.04);
+    --shadow: 0 4px 12px rgba(28,26,23,0.08), 0 2px 4px rgba(28,26,23,0.05);
+    --shadow-lg: 0 12px 32px rgba(28,26,23,0.10), 0 4px 8px rgba(28,26,23,0.06);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* Header */
+  header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    margin: 0 -24px 48px;
+    padding: 0 24px;
+  }
+
+  .header-inner {
+    max-width: 1160px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 68px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-mark {
+    width: 40px;
+    height: 40px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 2px 8px rgba(42,111,240,0.28);
+    flex-shrink: 0;
+  }
+
+  .logo-name {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .logo-name span { color: var(--accent); }
+
+  .header-right { display: flex; align-items: center; gap: 20px; }
+
+  .status-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--green-light);
+    border: 1px solid #bbf7d0;
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--green);
+    letter-spacing: 0.5px;
+    font-weight: 500;
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: blink 2s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  .clock-display {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  /* Page intro */
+  .page-intro {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 36px;
+    gap: 20px;
+  }
+
+  .page-intro h1 {
+    font-family: var(--serif);
+    font-size: 46px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.05;
+    letter-spacing: -0.5px;
+  }
+
+  .page-intro h1 em {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .page-intro p {
+    color: var(--muted);
+    font-size: 14px;
+    max-width: 340px;
+    text-align: right;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* Layout */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 24px;
+    align-items: start;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    animation: fadeUp 0.45s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-header {
+    padding: 22px 28px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: linear-gradient(to bottom, var(--surface), var(--white));
+  }
+
+  .card-header h2 { font-size: 15px; font-weight: 600; color: var(--ink2); }
+
+  .chip {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 4px;
+  }
+
+  .chip-blue { background: var(--accent-light); color: var(--accent2); border: 1px solid #c7d9fd; }
+
+  /* Form */
+  form { padding: 28px; }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted2);
+    padding: 18px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .field-grid { display: grid; gap: 16px; }
+  .cols-2 { grid-template-columns: 1fr 1fr; }
+
+  .field { display: flex; flex-direction: column; gap: 7px; }
+
+  label.fl {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .req { color: var(--accent); font-size: 15px; line-height: 1; }
+
+  input, textarea, select {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 400;
+    padding: 11px 15px;
+    transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
+    outline: none;
+    width: 100%;
+    -webkit-appearance: none;
+  }
+
+  input::placeholder, textarea::placeholder { color: var(--muted2); }
+  input:hover, textarea:hover, select:hover { border-color: var(--border2); }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(42,111,240,0.1);
+    background: var(--white);
+  }
+
+  input[type="date"], input[type="datetime-local"] { color-scheme: light; }
+
+  textarea { resize: vertical; min-height: 88px; line-height: 1.65; }
+
+  select {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238a857b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 13px center;
+    padding-right: 38px;
+  }
+
+  /* Storage chips */
+  .storage-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .sc {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 13px;
+    cursor: pointer;
+    transition: all 0.18s;
+    user-select: none;
+  }
+
+  .sc:hover { border-color: var(--accent); background: var(--accent-light); }
+
+  .sc input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border2);
+    padding: 0;
+    flex-shrink: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+    background: var(--white);
+  }
+
+  .sc:has(input:checked) { border-color: var(--accent); background: var(--accent-light); }
+  .sc:has(input:checked) .sc-label { color: var(--accent2); font-weight: 500; }
+
+  .sc-icon { font-size: 15px; flex-shrink: 0; }
+  .sc-label { font-size: 12.5px; color: var(--ink2); transition: color 0.18s; }
+
+  /* Temp row */
+  .temp-trio {
+    display: grid;
+    grid-template-columns: 1fr 28px 1fr;
+    gap: 8px;
+    align-items: end;
+  }
+
+  .temp-sep-text { text-align: center; color: var(--muted2); font-size: 18px; padding-bottom: 10px; }
+
+  /* Buttons */
+  .btn-wrap { margin-top: 28px; display: flex; flex-direction: column; gap: 10px; }
+
+  .btn-primary {
+    width: 100%;
+    padding: 15px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    transition: all 0.22s;
+    box-shadow: 0 3px 12px rgba(42,111,240,0.22);
+  }
+
+  .btn-primary:hover {
+    background: var(--accent2);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(42,111,240,0.30);
+  }
+
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-ghost {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    color: var(--muted);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .btn-ghost:hover { border-color: var(--border2); color: var(--ink2); background: var(--bg); }
+
+  /* Errors */
+  input.err, textarea.err, select.err {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px rgba(220,38,38,0.08);
+  }
+
+  .err-msg { font-size: 11px; color: var(--red); display: none; }
+  .field.has-err .err-msg { display: block; }
+
+  /* Sidebar */
+  .sidebar { display: flex; flex-direction: column; gap: 20px; animation: fadeUp 0.45s 0.12s ease both; }
+
+  /* Label preview card */
+  .label-preview {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .lp-header {
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(to bottom, var(--surface), var(--white));
+  }
+
+  .lp-header h3 { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.8px; text-transform: uppercase; }
+
+  .live-tag {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--green);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  .product-label {
+    margin: 14px;
+    border: 1.5px solid var(--border2);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .pl-stripe {
+    height: 5px;
+    background: linear-gradient(90deg, var(--accent) 0%, #0d9488 50%, #d97706 100%);
+  }
+
+  .pl-body { padding: 18px; background: var(--surface); }
+
+  .pl-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .pl-name { font-family: var(--serif); font-size: 20px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+  .pl-name.empty { color: var(--muted2); font-style: italic; font-size: 15px; font-weight: 500; }
+
+  .pl-lot {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 500;
+    color: var(--accent2);
+    background: var(--accent-light);
+    border: 1px solid #c7d9fd;
+    padding: 3px 9px;
+    border-radius: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .pl-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+
+  .pl-date {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+  }
+
+  .pl-date .d-lbl {
+    font-family: var(--mono);
+    font-size: 8.5px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted2);
+    margin-bottom: 3px;
+  }
+
+  .pl-date .d-val { font-family: var(--mono); font-size: 12.5px; font-weight: 500; color: var(--ink); }
+  .pl-date.exp .d-val { color: var(--amber); }
+
+  .pl-section-title {
+    font-family: var(--mono);
+    font-size: 8.5px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted2);
+    margin-bottom: 7px;
+    margin-top: 12px;
+  }
+
+  .conds-row { display: flex; flex-wrap: wrap; gap: 5px; }
+
+  .cond-pill {
+    font-size: 11px;
+    color: var(--teal);
+    background: var(--teal-light);
+    border: 1px solid #a7f3d0;
+    padding: 2px 9px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .conds-empty { font-size: 11.5px; color: var(--muted2); font-style: italic; }
+
+  .pl-delivery {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .pl-delivery strong { color: var(--ink2); font-weight: 600; }
+
+  /* Records card */
+  .records-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .rc-header {
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(to bottom, var(--surface), var(--white));
+  }
+
+  .rc-header h3 { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.8px; text-transform: uppercase; }
+
+  .count-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent2);
+    background: var(--accent-light);
+    border: 1px solid #c7d9fd;
+    padding: 2px 9px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+
+  .records-scroll { max-height: 260px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border2) transparent; }
+
+  .rec-item {
+    padding: 13px 22px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: background 0.15s;
+  }
+
+  .rec-item:last-child { border-bottom: none; }
+  .rec-item:hover { background: var(--bg); }
+
+  .rec-icon {
+    width: 32px; height: 32px;
+    background: var(--accent-light);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .rec-info { flex: 1; min-width: 0; }
+  .rec-name { font-size: 13px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rec-sub { font-family: var(--mono); font-size: 10px; color: var(--muted2); margin-top: 1px; }
+  .rec-time { font-family: var(--mono); font-size: 10px; color: var(--muted2); flex-shrink: 0; }
+
+  .empty-state { padding: 38px 22px; text-align: center; }
+  .empty-state .ei { font-size: 30px; opacity: 0.35; margin-bottom: 8px; }
+  .empty-state p { font-size: 13px; color: var(--muted2); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: var(--white);
+    border: 1.5px solid #bbf7d0;
+    border-radius: 16px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: var(--shadow-lg);
+    z-index: 999;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    max-width: 300px;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  .toast-icon {
+    width: 38px; height: 38px;
+    background: var(--green-light);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .toast-title { font-size: 14px; font-weight: 600; color: var(--green); }
+  .toast-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { order: -1; }
+    .page-intro { flex-direction: column; align-items: flex-start; }
+    .page-intro p { text-align: left; max-width: 100%; }
+    .page-intro h1 { font-size: 36px; }
+  }
+
+  @media (max-width: 560px) {
+    .cols-2 { grid-template-columns: 1fr; }
+    .storage-wrap { grid-template-columns: 1fr; }
+    form { padding: 20px; }
+    header { margin: 0 -24px 32px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-mark">📦</div>
+      <div class="logo-name">Product<span>Trace</span></div>
+    </div>
+    <div class="header-right">
+      <div class="status-pill">
+        <div class="status-dot"></div>
+        SYSTEM ACTIVE
+      </div>
+      <div class="clock-display" id="clock">--:--:--</div>
+    </div>
+  </div>
+</header>
+
+<div class="app">
+
+  <div class="page-intro">
+    <h1>Product<br><em>Registration</em></h1>
+    <p>Complete all required fields to register a new product entry. Every record is timestamped and logged for full traceability.</p>
+  </div>
+
+  <div class="layout">
+
+    <!-- Form -->
+    <div class="card">
+      <div class="card-header">
+        <span class="chip chip-blue">New Entry</span>
+        <h2>Product Information</h2>
+      </div>
+
+      <form id="productForm" novalidate>
+
+        <div class="section-label">Product Identity</div>
+
+        <div class="field-grid">
+          <div class="field" id="f-name">
+            <label class="fl">Product Name <span class="req">*</span></label>
+            <input type="text" id="productName" placeholder="e.g. Organic Almond Butter 500g" />
+            <span class="err-msg">Product name is required.</span>
+          </div>
+        </div>
+
+        <div class="field-grid cols-2" style="margin-top:14px;">
+          <div class="field" id="f-lot">
+            <label class="fl">Lot / Batch Number <span class="req">*</span></label>
+            <input type="text" id="lotNumber" placeholder="e.g. LOT-2024-0892" />
+            <span class="err-msg">Lot number is required.</span>
+          </div>
+          <div class="field">
+            <label class="fl">Product Category</label>
+            <select id="category">
+              <option value="">— Select category —</option>
+              <option>Food &amp; Beverage</option>
+              <option>Pharmaceuticals</option>
+              <option>Cosmetics &amp; Personal Care</option>
+              <option>Chemicals</option>
+              <option>Electronics</option>
+              <option>Medical Devices</option>
+              <option>Agricultural</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-label" style="margin-top:4px;">Dates &amp; Traceability</div>
+
+        <div class="field-grid cols-2">
+          <div class="field" id="f-prod">
+            <label class="fl">Production Date <span class="req">*</span></label>
+            <input type="date" id="productionDate" />
+            <span class="err-msg">Required.</span>
+          </div>
+          <div class="field" id="f-exp">
+            <label class="fl">Expiration Date <span class="req">*</span></label>
+            <input type="date" id="expirationDate" />
+            <span class="err-msg">Required.</span>
+          </div>
+        </div>
+
+        <div class="field-grid" style="margin-top:14px;">
+          <div class="field" id="f-del">
+            <label class="fl">Scheduled Delivery Date &amp; Time <span class="req">*</span></label>
+            <input type="datetime-local" id="deliveryDate" />
+            <span class="err-msg">Delivery date is required.</span>
+          </div>
+        </div>
+
+        <div class="section-label" style="margin-top:4px;">Storage Conditions</div>
+
+        <div class="field">
+          <label class="fl">Standard Conditions</label>
+          <div class="storage-wrap">
+            <label class="sc"><input type="checkbox" class="cond-cb" value="Refrigerated 2–8°C"> <span class="sc-icon">🧊</span> <span class="sc-label">Refrigerated 2–8°C</span></label>
+            <label class="sc"><input type="checkbox" class="cond-cb" value="Frozen −18°C"> <span class="sc-icon">❄️</span> <span class="sc-label">Frozen −18°C</span></label>
+            <label class="sc"><input type="checkbox" class="cond-cb" value="Dry &amp; Cool"> <span class="sc-icon">💨</span> <span class="sc-label">Dry &amp; Cool</span></label>
+            <label class="sc"><input type="checkbox" class="cond-cb" value="Ambient 15–25°C"> <span class="sc-icon">🌡️</span> <span class="sc-label">Ambient 15–25°C</span></label>
+            <label class="sc"><input type="checkbox" class="cond-cb" value="Light-Protected"> <span class="sc-icon">🌑</span> <span class="sc-label">Light-Protected</span></label>
+            <label class="sc"><input type="checkbox" class="cond-cb" value="Humidity-Controlled"> <span class="sc-icon">💧</span> <span class="sc-label">Humidity-Controlled</span></label>
+            <label class="sc"><input type="checkbox" class="cond-cb" value="Fragile – Handle with Care"> <span class="sc-icon">⚠️</span> <span class="sc-label">Fragile – Handle with Care</span></label>
+            <label class="sc"><input type="checkbox" class="cond-cb" value="Flammable"> <span class="sc-icon">🔥</span> <span class="sc-label">Flammable</span></label>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <div class="field">
+            <label class="fl">Temperature Range (°C)</label>
+            <div class="temp-trio">
+              <div class="field">
+                <label class="fl" style="font-size:9.5px;">Min °C</label>
+                <input type="number" id="tempMin" placeholder="e.g. 2" />
+              </div>
+              <div class="temp-sep-text">–</div>
+              <div class="field">
+                <label class="fl" style="font-size:9.5px;">Max °C</label>
+                <input type="number" id="tempMax" placeholder="e.g. 8" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-grid" style="margin-top:14px;">
+          <div class="field">
+            <label class="fl">Additional Storage Notes</label>
+            <textarea id="storageNotes" placeholder="Humidity requirements, stacking limits, regulatory notes, special handling…"></textarea>
+          </div>
+        </div>
+
+        <div class="section-label" style="margin-top:4px;">Delivery Details</div>
+
+        <div class="field-grid cols-2">
+          <div class="field">
+            <label class="fl">Destination</label>
+            <input type="text" id="destination" placeholder="Warehouse / Client name" />
+          </div>
+          <div class="field">
+            <label class="fl">Carrier / Transporter</label>
+            <input type="text" id="carrier" placeholder="e.g. DHL, internal fleet…" />
+          </div>
+        </div>
+
+        <div class="field-grid" style="margin-top:14px;">
+          <div class="field">
+            <label class="fl">Delivery Notes</label>
+            <textarea id="deliveryNotes" placeholder="Recipient contact, delivery window, transit instructions…" style="min-height:72px;"></textarea>
+          </div>
+        </div>
+
+        <div class="btn-wrap">
+          <button type="submit" class="btn-primary">
+            <span>📋</span> Register Product Entry
+          </button>
+          <button type="button" class="btn-ghost" onclick="clearForm()">Clear Form</button>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+
+      <div class="label-preview">
+        <div class="lp-header">
+          <h3>Label Preview</h3>
+          <div class="live-tag"><div class="status-dot"></div> LIVE</div>
+        </div>
+        <div style="padding:4px;">
+          <div class="product-label">
+            <div class="pl-stripe"></div>
+            <div class="pl-body">
+              <div class="pl-top">
+                <div class="pl-name empty" id="prev-name">Product name…</div>
+                <div class="pl-lot" id="prev-lot">LOT —</div>
+              </div>
+              <div class="pl-dates">
+                <div class="pl-date">
+                  <div class="d-lbl">Production</div>
+                  <div class="d-val" id="prev-prod">—</div>
+                </div>
+                <div class="pl-date exp">
+                  <div class="d-lbl">Expiration</div>
+                  <div class="d-val" id="prev-exp">—</div>
+                </div>
+              </div>
+              <div class="pl-section-title">Storage Conditions</div>
+              <div class="conds-row" id="prev-conds">
+                <span class="conds-empty">None selected</span>
+              </div>
+              <div id="prev-temp-wrap" style="display:none; margin-top:6px;">
+                <div class="cond-pill">🌡️ <span id="prev-temp"></span></div>
+              </div>
+              <div class="pl-delivery" id="prev-delivery" style="display:none;">
+                <strong>Delivery:</strong> <span id="prev-del-dt"></span><br>
+                <span id="prev-dest-car" style="color:var(--muted2);"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="records-card">
+        <div class="rc-header">
+          <h3>Recent Entries</h3>
+          <span class="count-badge" id="rec-count">0</span>
+        </div>
+        <div class="records-scroll" id="recordsList">
+          <div class="empty-state">
+            <div class="ei">📭</div>
+            <p>No entries yet.<br>Register your first product.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <div class="toast-icon">✅</div>
+  <div class="toast-content">
+    <div class="toast-title">Entry Registered</div>
+    <div class="toast-sub" id="toast-sub">Product saved successfully.</div>
+  </div>
+</div>
+
+<script>
+  // Clock
+  const clockEl = document.getElementById('clock');
+  function tick() { clockEl.textContent = new Date().toLocaleTimeString('en-GB'); }
+  setInterval(tick, 1000); tick();
+
+  function fmtDate(s) {
+    if (!s) return '—';
+    const d = new Date(s + 'T00:00:00');
+    return d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+  }
+
+  function fmtDT(s) {
+    if (!s) return '—';
+    return new Date(s).toLocaleString('en-GB', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+  }
+
+  function updatePreview() {
+    const name = document.getElementById('productName').value.trim();
+    const lot  = document.getElementById('lotNumber').value.trim();
+    const prod = document.getElementById('productionDate').value;
+    const exp  = document.getElementById('expirationDate').value;
+    const del  = document.getElementById('deliveryDate').value;
+    const dest = document.getElementById('destination').value.trim();
+    const car  = document.getElementById('carrier').value.trim();
+    const min  = document.getElementById('tempMin').value;
+    const max  = document.getElementById('tempMax').value;
+
+    const nameEl = document.getElementById('prev-name');
+    nameEl.textContent = name || 'Product name…';
+    nameEl.className = 'pl-name' + (name ? '' : ' empty');
+
+    document.getElementById('prev-lot').textContent = lot ? `LOT ${lot}` : 'LOT —';
+    document.getElementById('prev-prod').textContent = fmtDate(prod);
+    document.getElementById('prev-exp').textContent  = fmtDate(exp);
+
+    const checked = [...document.querySelectorAll('.cond-cb:checked')].map(c => c.value);
+    const condsEl = document.getElementById('prev-conds');
+    condsEl.innerHTML = checked.length
+      ? checked.map(c => `<div class="cond-pill">${c}</div>`).join('')
+      : '<span class="conds-empty">None selected</span>';
+
+    const tw = document.getElementById('prev-temp-wrap');
+    if (min || max) {
+      tw.style.display = 'flex';
+      document.getElementById('prev-temp').textContent = `${min || '?'}°C – ${max || '?'}°C`;
+    } else { tw.style.display = 'none'; }
+
+    const delEl = document.getElementById('prev-delivery');
+    if (del) {
+      delEl.style.display = 'block';
+      document.getElementById('prev-del-dt').textContent = fmtDT(del);
+      const parts = [];
+      if (dest) parts.push(`To: ${dest}`);
+      if (car)  parts.push(`Via: ${car}`);
+      document.getElementById('prev-dest-car').textContent = parts.join('  ·  ');
+    } else { delEl.style.display = 'none'; }
+  }
+
+  document.querySelectorAll('input, textarea, select, .cond-cb').forEach(el => {
+    el.addEventListener('input', updatePreview);
+    el.addEventListener('change', updatePreview);
+  });
+
+  let records = [];
+  try { records = JSON.parse(localStorage.getItem('pt3_records') || '[]'); } catch(e) { records = []; }
+
+  function renderRecords() {
+    const list = document.getElementById('recordsList');
+    document.getElementById('rec-count').textContent = records.length;
+    if (!records.length) {
+      list.innerHTML = '<div class="empty-state"><div class="ei">📭</div><p>No entries yet.<br>Register your first product.</p></div>';
+      return;
+    }
+    list.innerHTML = [...records].reverse().map(r => `
+      <div class="rec-item">
+        <div class="rec-icon">📦</div>
+        <div class="rec-info">
+          <div class="rec-name">${r.productName}</div>
+          <div class="rec-sub">${r.lotNumber} · EXP: ${fmtDate(r.expirationDate)}</div>
+        </div>
+        <div class="rec-time">${r.savedAt}</div>
+      </div>
+    `).join('');
+  }
+
+  const requiredFields = [
+    { id: 'productName',    fid: 'f-name' },
+    { id: 'lotNumber',      fid: 'f-lot' },
+    { id: 'productionDate', fid: 'f-prod' },
+    { id: 'expirationDate', fid: 'f-exp' },
+    { id: 'deliveryDate',   fid: 'f-del' },
+  ];
+
+  function validate() {
+    let ok = true;
+    requiredFields.forEach(({ id, fid }) => {
+      const el = document.getElementById(id);
+      const f  = document.getElementById(fid);
+      if (!el.value.trim()) {
+        el.classList.add('err');
+        f.classList.add('has-err');
+        ok = false;
+      } else {
+        el.classList.remove('err');
+        f.classList.remove('has-err');
+      }
+    });
+    return ok;
+  }
+
+  document.getElementById('productForm').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!validate()) return;
+
+    const record = {
+      productName:       document.getElementById('productName').value.trim(),
+      lotNumber:         document.getElementById('lotNumber').value.trim(),
+      category:          document.getElementById('category').value,
+      productionDate:    document.getElementById('productionDate').value,
+      expirationDate:    document.getElementById('expirationDate').value,
+      deliveryDate:      document.getElementById('deliveryDate').value,
+      destination:       document.getElementById('destination').value.trim(),
+      carrier:           document.getElementById('carrier').value.trim(),
+      storageConditions: [...document.querySelectorAll('.cond-cb:checked')].map(c => c.value),
+      tempMin:           document.getElementById('tempMin').value,
+      tempMax:           document.getElementById('tempMax').value,
+      storageNotes:      document.getElementById('storageNotes').value.trim(),
+      deliveryNotes:     document.getElementById('deliveryNotes').value.trim(),
+      savedAt:           new Date().toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' }),
+    };
+
+    records.push(record);
+    try { localStorage.setItem('pt3_records', JSON.stringify(records)); } catch(e) {}
+    renderRecords();
+    showToast(record.productName);
+    clearForm();
+  });
+
+  function clearForm() {
+    document.getElementById('productForm').reset();
+    document.querySelectorAll('.err').forEach(el => el.classList.remove('err'));
+    document.querySelectorAll('.has-err').forEach(el => el.classList.remove('has-err'));
+    updatePreview();
+  }
+
+  function showToast(name) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-sub').textContent = `"${name}" saved to records.`;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  renderRecords();
+  updatePreview();
+</script>
+</body>
+</html>
